@@ -212,9 +212,9 @@ Browser (Admin)
 
 ## 🔗 Live Links
 
-- 🌐 **Live Web App:** _[add your Render URL here]_
+- 🌐 **Live Web App:** https://secureone-system.onrender.com
 - 📊 **Live Admin Dashboard:** _[add your Streamlit URL here]_
-- 📦 **GitHub Repo:** _[add your repo URL here]_
+- 📦 **GitHub Repo:** https://github.com/priyagowda11-jpg/SecureOne-System
 
 ---
 
