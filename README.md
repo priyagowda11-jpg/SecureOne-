@@ -142,8 +142,6 @@ Open **http://localhost:8501**
   </tr>
 </table>
 
-> Add your own screenshots to `docs/images/` using the filenames above.
-
 ---
 
 ## ⚙️ System Architecture
@@ -200,8 +198,6 @@ Browser (Admin)
 5. Add environment variables: `SECRET_KEY` (required), `FAST2SMS_KEY` (optional — leave unset for demo/console OTP mode).
 6. Click **Create Web Service** — you get a live API/web URL.
 
-> Free tier disk is not persistent — `database.db` resets on redeploy/restart. Use a managed Postgres or a paid persistent disk for real data.
-
 ### Admin Dashboard → Streamlit Community Cloud
 
 1. Go to [share.streamlit.io](https://share.streamlit.io) → **New app**.
@@ -232,8 +228,6 @@ Browser (Admin)
 **Department:** _[EEE]_
 
 **Domain:** Web Security + Identity Verification + IoT (planned)
-
----
 
 ---
 
