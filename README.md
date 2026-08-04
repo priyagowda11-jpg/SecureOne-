@@ -11,7 +11,7 @@
 ![ESP32](<https://img.shields.io/badge/hardware-ESP32%20(planned)-AFDDE5?style=flat-square>)
 ![License](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)
 
-A full-stack identity & fraud-prevention platform — Flask backend with mobile-OTP authentication, auto-generated QR identity cards, webcam/QR scan verification, a Streamlit admin analytics dashboard, and a planned ESP32 + fingerprint hardware extension for physical access points.
+A full-stack identity & fraud-prevention platform — Flask backend with mobile-OTP authentication, auto-generated QR identity cards, webcam/QR scan verification, a Streamlit admin analytics dashboard.
 
 ---
 
@@ -56,8 +56,6 @@ SecureOne/
 │   ├── home_security/          ← index.html, scan.html
 │   └── airport/                ← index.html, scan.html
 │
-├── SecureOne_ESP32/
-│   └── SecureOne_ESP32.ino    ← Planned hardware extension (see below)
 │
 ├── docs/
 │   └── images/                 ✅ Folder
@@ -107,10 +105,6 @@ streamlit run admin_dashboard.py
 
 Open **http://localhost:8501**
 
-### 5. Flash the ESP32 _(planned hardware — optional)_
-
-Open `SecureOne_ESP32/SecureOne_ESP32.ino` in Arduino IDE or PlatformIO, fill in your WiFi/server credentials at the top of the file, and upload to the board. See [Hardware Extension](#-hardware-extension-planned) below — this is not yet wired into the live OTP/QR flow.
-
 ---
 
 ## 🛠️ Scripts
@@ -144,7 +138,7 @@ Open `SecureOne_ESP32/SecureOne_ESP32.ino` in Arduino IDE or PlatformIO, fill in
   </tr>
   <tr>
     <td width="50%"><img src="docs/images/09-admin-dashboard.png" alt="Streamlit admin dashboard" /><br/><sub align="center">9. Admin Dashboard</sub></td>
-    <td width="50%"><img src="docs/images/10-esp32-hardware.png" alt="ESP32 hardware prototype" /><br/><sub align="center">10. ESP32 Hardware (Planned)</sub></td>
+    <td width="50%"><img src="docs/images/10-report.png" alt="Document Report prototype" /><br/><sub align="center">10. ESP32 Hardware </sub></td>
   </tr>
 </table>
 
@@ -166,10 +160,6 @@ Browser (Admin)
         → Reads SQLite Database (read-only queries)
         → Excel export (openpyxl)
 
-ESP32 + Fingerprint Sensor (planned)
-    → WiFi → Flask API (/nodemcu routes)
-    → Queued enrollment/verification jobs
-    → Reports back to SQLite Database
 ```
 
 ---
@@ -219,15 +209,9 @@ ESP32 + Fingerprint Sensor (planned)
 3. Main file path: `dashboard/admin_dashboard.py`
 4. Click **Deploy** — you get a live dashboard URL.
 
-### ESP32 Firmware _(planned)_
-
-No cloud deployment needed — flash `SecureOne_ESP32/SecureOne_ESP32.ino` directly to the board via Arduino IDE or PlatformIO with your real WiFi/server credentials (kept out of git).
+#
 
 ---
-
-## 🔩 Hardware Extension (Planned)
-
-The repo includes an ESP32 + fingerprint sensor sketch (`SecureOne_ESP32/SecureOne_ESP32.ino`) designed to talk to a `/nodemcu` polling API for physical enrollment/verification at gates and counters. This hardware layer is **not yet wired into the live OTP/QR web flow** — the current app is fully functional using phone OTP + QR codes alone. The fingerprint hardware is planned as a future physical-access upgrade for the HomeGuard and Airport modules.
 
 ---
 
@@ -237,29 +221,19 @@ The repo includes an ESP32 + fingerprint sensor sketch (`SecureOne_ESP32/SecureO
 - 📊 **Live Admin Dashboard:** _[add your Streamlit URL here]_
 - 📦 **GitHub Repo:** _[add your repo URL here]_
 
-> Note: if hosted on Render's free tier, the backend spins down after inactivity — the first request after idle time can take ~50 seconds to respond.
-
 ---
 
 ## 🏆 Third Year Project Details
 
 **Title:** SecureOne — Unified OTP + QR Identity Verification and Fraud Prevention Platform
 
-**College:** _[Add your college name]_
+**College:** _[RajaRajeswari College Of Engineering]_
 
-**Department:** _[Add your department]_
+**Department:** _[EEE]_
 
 **Domain:** Web Security + Identity Verification + IoT (planned)
 
 ---
-
-## 📄 Published Paper _(optional)_
-
-> If this project has been published as a paper, add the title, journal name, year, and a screenshot at `docs/images/published-paper.png` here — same format as the certificate section below.
-
-## 🏅 Certificate of Achievement _(optional)_
-
-> Add your certificate image as `docs/images/certificate.png` and reference it here if applicable.
 
 ---
 
@@ -271,7 +245,7 @@ MIT License — Free to use for academic and educational purposes.
 
 ## 👤 Author
 
-**_[Priya G]_** — _[Your Degree/Branch]_ | Full-Stack + IoT Developer
+**_[Priya G]_** — _[BE/EEE]_ | Full-Stack + IoT Developer
 
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-Connect-0A66C2?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/priya-g-07422429a)
 [![GitHub](https://img.shields.io/badge/GitHub-Follow-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/priyagowda11-jpg)
