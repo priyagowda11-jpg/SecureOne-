@@ -1,0 +1,8 @@
+node_modules/**
+vendor/**
+.git/**
+build/**
+dist/**
+*.min.js
+*.lock
+

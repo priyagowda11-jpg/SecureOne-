@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}SecureOne{% endblock %} – One Identity, Zero Fraud</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛡️</text></svg>" />
+  {% block head %}{% endblock %}
+</head>
+<body>
+  {% if session.get('user_id') %}
+  <nav class="navbar-secureone">
+    <a href="{{ url_for('home') }}" class="navbar-brand-custom">
+      <div class="brand-icon">🛡️</div>
+      <div class="brand-text">SecureOne<small>One Identity · Zero Fraud</small></div>
+    </a>
+    <ul class="nav-links">
+      <li><a href="{{ url_for('hospital') }}"      class="{% if request.path.startswith('/hospital') %}active{% endif %}">🏥 Hospital</a></li>
+      <li><a href="{{ url_for('pds') }}"           class="{% if request.path.startswith('/pds') %}active{% endif %}">🌾 PDS</a></li>
+      <li><a href="{{ url_for('home_security') }}" class="{% if request.path.startswith('/home-security') %}active{% endif %}">🏠 HomeGuard</a></li>
+      <li><a href="{{ url_for('airport') }}"       class="{% if request.path.startswith('/airport') %}active{% endif %}">✈️ Airport</a></li>
+      <div class="nav-divider"></div>
+      <li><a href="{{ url_for('admin_redirect') }}" class="{% if request.path.startswith('/admin') %}active{% endif %}">📊 Admin</a></li>
+      <li><a href="{{ url_for('logout') }}" class="btn-logout">⏻ Logout</a></li>
+    </ul>
+  </nav>
+  {% endif %}
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-container" id="flashContainer">
+      {% for category, message in messages %}
+      <div class="flash-msg {{ category }}">
+        {% if category == 'success' %}✅{% elif category == 'danger' %}❌{% elif category == 'info' %}ℹ️{% else %}⚠️{% endif %}
+        {{ message }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
+
+  <main class="page-wrapper">{% block content %}{% endblock %}</main>
+
+  <script>
+    setTimeout(() => {
+      const fc = document.getElementById('flashContainer');
+      if (fc) { fc.style.opacity='0'; fc.style.transition='opacity 0.5s'; setTimeout(()=>fc.remove(),500); }
+    }, 4000);
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

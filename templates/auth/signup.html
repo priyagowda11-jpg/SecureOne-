@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign Up – SecureOne</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    <div class="flash-container" id="flashContainer">
+      {% for category, message in messages %}
+      <div class="flash-msg {{ category }}">
+        {% if category == 'success' %}✅{% elif category == 'danger' %}❌{% elif category == 'info' %}ℹ️{% else %}⚠️{% endif %}
+        {{ message }}
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  {% endwith %}
+
+  <div class="auth-page">
+    <div class="auth-card" style="max-width:480px;">
+      <div class="auth-logo">
+        <div class="logo-icon">🛡️</div>
+        <div class="auth-title">Create Account</div>
+        <div class="auth-subtitle">SecureOne Identity Platform</div>
+      </div>
+
+      <!-- Step indicators -->
+      <div style="display:flex;gap:8px;margin-bottom:1.5rem;">
+        <div style="flex:1;height:3px;border-radius:2px;background:{% if step=='1' %}var(--gold-500){% else %}var(--navy-600){% endif %};transition:all 0.3s;"></div>
+        <div style="flex:1;height:3px;border-radius:2px;background:{% if step=='2' %}var(--gold-500){% else %}var(--navy-600){% endif %};transition:all 0.3s;"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:0.72rem;color:var(--text-muted);margin-bottom:1.5rem;text-transform:uppercase;letter-spacing:0.08em;">
+        <span style="color:{% if step=='1' %}var(--gold-400){% else %}var(--text-muted){% endif %};">① Details</span>
+        <span style="color:{% if step=='2' %}var(--gold-400){% else %}var(--text-muted){% endif %};">② Verify OTP</span>
+      </div>
+
+      {% if step == '1' %}
+      <!-- STEP 1: Registration Details -->
+      <form method="POST" action="{{ url_for('signup') }}" id="signupForm">
+        <input type="hidden" name="step" value="1" />
+        <div style="margin-bottom:1rem;">
+          <label class="form-label">Full Name</label>
+          <input type="text" name="name" class="form-control-navy" placeholder="John Doe" value="{{ form_data.name if form_data else '' }}" required />
+        </div>
+        <div style="margin-bottom:1rem;">
+          <label class="form-label">Email Address</label>
+          <input type="email" name="email" class="form-control-navy" placeholder="you@example.com" value="{{ form_data.email if form_data else '' }}" required />
+        </div>
+        <div style="margin-bottom:1rem;">
+          <label class="form-label">Phone Number (10 digits)</label>
+          <input type="tel" name="phone" class="form-control-navy" placeholder="9876543210" value="{{ form_data.phone if form_data else '' }}" pattern="\d{10}" maxlength="10" required />
+        </div>
+        <div style="margin-bottom:0.5rem;">
+          <label class="form-label">Password</label>
+          <div style="position:relative;">
+            <input type="password" name="password" id="pwField" class="form-control-navy" placeholder="Min 8 chars, uppercase, number, special" style="padding-right:44px!important;" required />
+            <button type="button" onclick="togglePw()" style="position:absolute;right:12px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-muted);cursor:pointer;" id="eyeBtn">👁️</button>
+          </div>
+        </div>
+        <div id="pwStrength" style="margin-bottom:1.25rem;">
+          <div class="progress-navy" style="margin-top:6px;">
+            <div class="progress-fill" id="strengthBar" style="width:0%;"></div>
+          </div>
+          <span id="strengthLabel" style="font-size:0.72rem;color:var(--text-muted);">Enter password</span>
+        </div>
+
+        <button type="submit" class="btn-gold">Send OTP →</button>
+      </form>
+
+      {% elif step == '2' %}
+      <!-- STEP 2: OTP Verification -->
+      <div class="alert-custom alert-info" style="margin-bottom:1.5rem;">
+        ℹ️ OTP sent to your email/phone. <strong>Demo mode: Check the terminal for your OTP.</strong>
+      </div>
+      <form method="POST" action="{{ url_for('signup') }}">
+        <input type="hidden" name="step" value="2" />
+        <div style="margin-bottom:1.5rem;">
+          <label class="form-label">Enter 6-Digit OTP</label>
+          <input type="text" name="otp" class="form-control-navy otp-input" placeholder="000000" maxlength="6" pattern="\d{6}" required autocomplete="one-time-code" autofocus />
+        </div>
+        <button type="submit" class="btn-gold">✅ Verify & Create Account</button>
+      </form>
+      <div style="margin-top:1rem;text-align:center;">
+        <a href="{{ url_for('signup') }}" class="auth-link" style="font-size:0.875rem;">← Change Details</a>
+      </div>
+      {% endif %}
+
+      <div class="auth-divider"></div>
+      <p style="text-align:center;font-size:0.875rem;color:var(--text-muted);">
+        Already have an account? <a href="{{ url_for('login') }}" class="auth-link">Sign In →</a>
+      </p>
+    </div>
+  </div>
+
+  <script>
+    function togglePw() {
+      const f = document.getElementById('pwField');
+      const b = document.getElementById('eyeBtn');
+      if (!f) return;
+      if (f.type === 'password') { f.type = 'text'; b.textContent = '🙈'; }
+      else { f.type = 'password'; b.textContent = '👁️'; }
+    }
+
+    const pwField = document.getElementById('pwField');
+    if (pwField) {
+      pwField.addEventListener('input', () => {
+        const pw = pwField.value;
+        let score = 0;
+        if (pw.length >= 8) score++;
+        if (/[A-Z]/.test(pw)) score++;
+        if (/[0-9]/.test(pw)) score++;
+        if (/[!@#$%^&*]/.test(pw)) score++;
+        const bar = document.getElementById('strengthBar');
+        const label = document.getElementById('strengthLabel');
+        const colors = ['', '#ef4444', '#f97316', '#f59e0b', '#10b981'];
+        const labels = ['', 'Weak', 'Fair', 'Good', 'Strong ✓'];
+        bar.style.width = (score * 25) + '%';
+        bar.style.background = colors[score] || '';
+        label.textContent = labels[score] || '';
+        label.style.color = colors[score] || '';
+      });
+    }
+
+    setTimeout(() => {
+      const fc = document.getElementById('flashContainer');
+      if (fc) { fc.style.opacity = '0'; fc.style.transition = 'opacity 0.5s'; setTimeout(() => fc.remove(), 500); }
+    }, 5000);
+  </script>
+</body>
+</html>

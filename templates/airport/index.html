@@ -1,0 +1,395 @@
+{% extends 'base.html' %} {% block title %}AirSecure – Airport{% endblock %} {%
+block content %}
+<div class="voting-layout">
+  <aside class="voting-sidebar">
+    <div class="sidebar-brand">
+      <div style="font-size: 1.5rem; margin-bottom: 6px">✈️</div>
+      <div class="sidebar-brand-name">AirSecure</div>
+      <div class="sidebar-brand-sub">SecureOne · Airport</div>
+    </div>
+    <nav class="sidebar-nav">
+      <a
+        href="{{ url_for('airport') }}"
+        class="{% if section=='overview' %}active{% endif %}"
+        >📊 Overview</a
+      >
+      <a
+        href="{{ url_for('airport_register') }}"
+        class="{% if section=='register' %}active{% endif %}"
+        >📝 Passenger Registration</a
+      >
+      <a
+        href="{{ url_for('airport_verify') }}"
+        class="{% if section=='verify' %}active{% endif %}"
+        >🔍 Identity Verification</a
+      >
+      <a
+        href="{{ url_for('airport_scan') }}"
+        class="{% if section=='scan' %}active{% endif %}"
+        >📷 QR Scan</a
+      >
+    </nav>
+  </aside>
+
+  <div class="voting-content">
+    {% if section == 'overview' %}
+    <div class="voting-card">
+      <div class="voting-card-header">
+        <span style="font-size: 1.5rem">✈️</span>
+        <h2>AirSecure Module</h2>
+      </div>
+      <div class="voting-card-body">
+        <div class="module-coming">
+          <span class="module-coming-icon">✈️</span>
+          <h2>Airport Security System</h2>
+          <p>
+            Mobile OTP passenger registration, AIR ID, QR boarding pass,
+            blacklist screening and scan check-in.
+          </p>
+        </div>
+        <div
+          style="
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-top: 1.5rem;
+          "
+        >
+          <a href="{{ url_for('airport_register') }}" class="btn-gold"
+            >📝 Register Passenger \t</a
+          >
+          <a href="{{ url_for('airport_scan') }}" class="btn-outline-gold"
+            >📷 Scan Boarding QR</a
+          >
+        </div>
+      </div>
+    </div>
+
+    {% elif section == 'register' %}
+    <div class="voting-card">
+      <div class="voting-card-header">
+        <span style="font-size: 1.5rem">📝</span>
+        <h2>Passenger Registration</h2>
+      </div>
+      <div class="voting-card-body">
+        {% if qr_data %}
+        <div class="qr-success-box">
+          <div
+            style="
+              color: #4ade80;
+              font-weight: 700;
+              font-size: 1rem;
+              margin-bottom: 8px;
+            "
+          >
+            ✅ Passenger Registered!
+          </div>
+          <div class="qr-id-badge">{{ new_id }}</div>
+          <div
+            style="
+              color: var(--text-muted);
+              font-size: 0.8rem;
+              margin-bottom: 1rem;
+            "
+          >
+            Airport ID — use for boarding verification
+          </div>
+          <img
+            src="data:image/png;base64,{{ qr_data }}"
+            alt="QR Code"
+            class="qr-img"
+          />
+          <br />
+          <a
+            href="data:image/png;base64,{{ qr_data }}"
+            download="{{ new_id }}_QR.png"
+            class="btn-download"
+            >⬇️ Download Boarding QR</a
+          >
+        </div>
+        {% else %} {% if message %}
+        <div
+          class="alert-custom {% if msg_type=='success' %}alert-success{% else %}alert-error{% endif %}"
+          style="margin-bottom: 1.5rem"
+        >
+          {% if msg_type=='success' %}✅{% else %}❌{% endif %} {{ message }}
+        </div>
+        {% endif %}
+        <form method="POST" action="{{ url_for('airport_register') }}">
+          <div
+            style="
+              display: grid;
+              grid-template-columns: 1fr 1fr;
+              gap: 1rem;
+              margin-bottom: 1rem;
+            "
+          >
+            <div>
+              <label class="form-label">Full Name</label>
+              <input
+                type="text"
+                name="name"
+                class="form-control-navy"
+                placeholder="As on passport"
+                required
+              />
+            </div>
+            <div>
+              <label class="form-label">Passport Number</label>
+              <input
+                type="text"
+                name="passport_no"
+                class="form-control-navy"
+                placeholder="e.g. A1234567"
+                required
+              />
+            </div>
+          </div>
+          <div
+            style="
+              display: grid;
+              grid-template-columns: 1fr 1fr;
+              gap: 1rem;
+              margin-bottom: 1rem;
+            "
+          >
+            <div>
+              <label class="form-label">Date of Birth</label>
+              <input
+                type="date"
+                name="dob"
+                class="form-control-navy"
+                required
+              />
+            </div>
+            <div>
+              <label class="form-label">Nationality</label>
+              <input
+                type="text"
+                name="nationality"
+                class="form-control-navy"
+                placeholder="Indian"
+                value="Indian"
+              />
+            </div>
+          </div>
+          <div style="margin-bottom: 1rem">
+            <label class="form-label">Mobile Number</label>
+            <div style="display: flex; gap: 8px">
+              <input
+                type="tel"
+                name="phone"
+                id="phone"
+                class="form-control-navy"
+                placeholder="10-digit mobile"
+                maxlength="10"
+                oninput="this.value = this.value.replace(/\D/g, '')"
+                required
+              />
+              <button
+                type="button"
+                class="btn-otp"
+                id="sendOtpBtn"
+                onclick="sendOtp()"
+              >
+                Send OTP
+              </button>
+            </div>
+            <div id="otpMsg" style="font-size: 0.78rem; margin-top: 5px"></div>
+          </div>
+          <div id="otpSection" style="display: none; margin-bottom: 1.5rem">
+            <label class="form-label"
+              >Enter OTP <span class="countdown" id="countdown"></span
+            ></label>
+            <input
+              type="text"
+              name="otp"
+              class="form-control-navy otp-input"
+              placeholder="000000"
+              maxlength="6"
+              oninput="this.value = this.value.replace(/\D/g, '')"
+            />
+            <div
+              style="
+                font-size: 0.75rem;
+                color: var(--text-muted);
+                margin-top: 4px;
+              "
+            >
+              OTP valid for 2 minutes
+            </div>
+          </div>
+          <button
+            type="submit"
+            class="btn-gold"
+            id="submitBtn"
+            style="display: none"
+          >
+            Register Passenger ✈️
+          </button>
+        </form>
+        {% endif %}
+      </div>
+    </div>
+
+    {% elif section == 'verify' %}
+    <div class="voting-card">
+      <div class="voting-card-header">
+        <span style="font-size: 1.5rem">🔍</span>
+        <h2>Passenger Verification</h2>
+      </div>
+      <div class="voting-card-body">
+        <form method="POST" action="{{ url_for('airport_verify') }}">
+          <div
+            style="
+              display: grid;
+              grid-template-columns: 1fr 1fr;
+              gap: 1rem;
+              margin-bottom: 1rem;
+            "
+          >
+            <div>
+              <label class="form-label">Airport ID (AIR0001…)</label>
+              <input
+                type="text"
+                name="module_id"
+                class="form-control-navy"
+                placeholder="e.g. AIR0001"
+                style="text-transform: uppercase"
+                required
+              />
+            </div>
+            <div>
+              <label class="form-label">Ticket ID</label>
+              <input
+                type="text"
+                name="ticket_id"
+                class="form-control-navy"
+                placeholder="e.g. AI-20241201-001"
+                required
+              />
+            </div>
+          </div>
+          <div style="margin-bottom: 1.5rem">
+            <label class="form-label">Flight Number</label>
+            <input
+              type="text"
+              name="flight_no"
+              class="form-control-navy"
+              placeholder="e.g. AI-101"
+              required
+            />
+          </div>
+          <button type="submit" class="btn-gold">
+            🔍 Verify &amp; Clear Passenger
+          </button>
+        </form>
+        {% if result %}
+        <div style="margin-top: 1.5rem">
+          {% if result.status == 'CLEARED' %}
+          <div
+            class="alert-custom alert-success"
+            style="flex-direction: column; gap: 6px"
+          >
+            <div><strong>✅ Passenger Cleared for Boarding</strong></div>
+            {% set p = result.passenger %}
+            <div style="font-size: 0.875rem">
+              Name: <strong>{{ p.name }}</strong> | Passport:
+              <strong>{{ p.passport_no }}</strong>
+            </div>
+            <div style="font-size: 0.82rem; opacity: 0.85">
+              Nationality: {{ p.nationality }} | ID:
+              <code>{{ p.module_id }}</code>
+            </div>
+          </div>
+          {% elif result.status == 'BLACKLISTED' %}
+          <div class="alert-custom alert-error">
+            🚨
+            <div>
+              <strong>SECURITY ALERT – Blacklisted Passenger!</strong
+              ><br /><span style="font-size: 0.875rem"
+                >{{ result.message }}</span
+              >
+            </div>
+          </div>
+          {% elif result.status == 'DUPLICATE_TICKET' %}
+          <div class="alert-custom alert-error">
+            ❌
+            <div>
+              <strong>Duplicate Ticket Detected</strong><br /><span
+                style="font-size: 0.875rem"
+                >{{ result.message }}</span
+              >
+            </div>
+          </div>
+          {% else %}
+          <div class="alert-custom alert-error">❌ {{ result.message }}</div>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %} {% block scripts %}
+<script>
+  let timer;
+  function sendOtp() {
+    const phone = document.getElementById("phone").value.trim();
+    if (!/^\d{10}$/.test(phone)) {
+      showMsg("Enter a valid 10-digit number.", "red");
+      return;
+    }
+    const btn = document.getElementById("sendOtpBtn");
+    btn.disabled = true;
+    btn.textContent = "Sending…";
+    fetch('{{ url_for("airport_send_otp") }}', {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone }),
+    })
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.success) {
+          showMsg(d.message, "#4ade80");
+          document.getElementById("otpSection").style.display = "block";
+          document.getElementById("submitBtn").style.display = "block";
+          startCountdown(120);
+          btn.textContent = "Resend";
+          setTimeout(() => {
+            btn.disabled = false;
+          }, 30000);
+        } else {
+          showMsg(d.error, "#f87171");
+          btn.disabled = false;
+          btn.textContent = "Send OTP";
+        }
+      })
+      .catch(() => {
+        showMsg("Network error.", "#f87171");
+        btn.disabled = false;
+        btn.textContent = "Send OTP";
+      });
+  }
+  function showMsg(m, c) {
+    const e = document.getElementById("otpMsg");
+    e.textContent = m;
+    e.style.color = c;
+  }
+  function startCountdown(sec) {
+    clearInterval(timer);
+    const el = document.getElementById("countdown");
+    timer = setInterval(() => {
+      const m = Math.floor(sec / 60),
+        s = sec % 60;
+      el.textContent = `(${m}:${s.toString().padStart(2, "0")})`;
+      if (--sec < 0) {
+        clearInterval(timer);
+        el.textContent = "(expired)";
+        el.style.color = "#f87171";
+      }
+    }, 1000);
+  }
+</script>
+{% endblock %}

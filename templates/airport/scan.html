@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+{% block title %}AirSecure QR Scan{% endblock %}
+{% block head %}
+<script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+{% endblock %}
+{% block content %}
+<div class="scan-page">
+  <div style="margin-bottom:1.5rem;">
+    <a href="javascript:history.back()" style="color:var(--text-muted);font-size:0.82rem;text-decoration:none;">← Back</a>
+    <h1 style="font-family:var(--font-display);font-size:1.4rem;margin-top:8px;">✈️ AirSecure QR Scan</h1>
+    <p style="color:var(--text-muted);font-size:0.85rem;">Scan QR code via webcam or upload an image to verify Passenger identity.</p>
+  </div>
+
+  <!-- WEBCAM SCANNER -->
+  <div class="scan-card">
+    <div class="scan-card-header"><span style="font-size:1.2rem;">📸</span><h2>Webcam Scanner</h2></div>
+    <div class="scan-card-body">
+      <div id="reader" style="width:100%;"></div>
+      <div id="camMsg" style="font-size:0.82rem;color:var(--text-muted);text-align:center;margin-top:8px;">Camera will activate automatically</div>
+      <div style="display:flex;gap:8px;margin-top:1rem;">
+        <button onclick="startCam()" class="btn-otp" id="startBtn">▶ Start Camera</button>
+        <button onclick="stopCam()"  class="btn-otp" id="stopBtn" style="display:none;">⏹ Stop</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- FILE UPLOAD -->
+  <div class="scan-or-divider">OR</div>
+  <div class="scan-card">
+    <div class="scan-card-header"><span style="font-size:1.2rem;">🖼️</span><h2>Upload QR Image</h2></div>
+    <div class="scan-card-body">
+      <label class="form-label">Select QR code image</label>
+      <input type="file" id="qrFile" accept="image/*" class="form-control-navy" style="padding:8px;" onchange="scanFile()" />
+      <div id="fileMsg" style="font-size:0.82rem;color:var(--text-muted);margin-top:6px;"></div>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="resultBox" style="display:none;" class="scan-card">
+    <div class="scan-card-header"><span style="font-size:1.2rem;">✅</span><h2>Scan Result</h2></div>
+    <div class="scan-card-body" id="resultBody"></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+const SCAN_URL = '/airport/scan/verify';
+const FNAMES = {"module_id":"Airport ID","name":"Name","passport_no":"Passport","dob":"DOB","nationality":"Nationality","phone":"Phone","is_blacklisted":"Blacklisted","registered_at":"Registered"};
+let html5QrCode = null;
+let scanning = false;
+
+function startCam(){
+  if(scanning) return;
+  html5QrCode = new Html5Qrcode("reader");
+  Html5Qrcode.getCameras().then(cameras => {
+    if(!cameras.length){ showCamMsg('No camera found.','#f87171'); return; }
+    const camId = cameras[cameras.length-1].id;
+    html5QrCode.start(camId,{fps:10,qrbox:{width:250,height:250}},onDecode,()=>{}).then(()=>{
+      scanning=true;
+      document.getElementById('startBtn').style.display='none';
+      document.getElementById('stopBtn').style.display='inline-block';
+      showCamMsg('Camera active — hold QR code in front','#4ade80');
+    }).catch(e=>{ showCamMsg('Camera error: '+e,'#f87171'); });
+  }).catch(()=>{ showCamMsg('Camera permission denied.','#f87171'); });
+}
+
+function stopCam(){
+  if(html5QrCode && scanning){
+    html5QrCode.stop().then(()=>{
+      scanning=false;
+      document.getElementById('startBtn').style.display='inline-block';
+      document.getElementById('stopBtn').style.display='none';
+      document.getElementById('reader').innerHTML='';
+      showCamMsg('Camera stopped.','var(--text-muted)');
+    });
+  }
+}
+
+function scanFile(){
+  const file = document.getElementById('qrFile').files[0];
+  if(!file) return;
+  document.getElementById('fileMsg').textContent = 'Scanning image…';
+  document.getElementById('fileMsg').style.color = 'var(--text-muted)';
+  Html5Qrcode.scanFile(file, true).then(text=>{
+    document.getElementById('fileMsg').textContent = 'QR detected! Fetching record…';
+    document.getElementById('fileMsg').style.color = '#4ade80';
+    onDecode(text);
+  }).catch(()=>{
+    document.getElementById('fileMsg').textContent = 'No QR code found in this image. Try a clearer photo.';
+    document.getElementById('fileMsg').style.color = '#f87171';
+  });
+}
+
+function onDecode(text){
+  if(scanning) stopCam();
+  fetch(SCAN_URL + '?id=' + encodeURIComponent(text))
+    .then(r=>r.json()).then(showResult)
+    .catch(()=>{ showError('Network error. Please try again.'); });
+}
+
+function showResult(d){
+  const box = document.getElementById('resultBox');
+  const body = document.getElementById('resultBody');
+  box.style.display = 'block';
+  box.scrollIntoView({behavior:'smooth',block:'center'});
+  if(!d.found){ body.innerHTML='<div class="alert-custom alert-error">❌ Record not found. QR may be invalid or unregistered.</div>'; return; }
+  let badge = '<div class="verified-badge">✅ VERIFIED</div>';
+  if(d.data.is_blacklisted){ badge = '<div class="verified-badge" style="background:var(--danger-light);border-color:var(--danger-border);color:#f87171;">🚨 BLACKLISTED</div>'; }
+  let fields = '';
+  for(const [k,label] of Object.entries(FNAMES)){
+    if(d.data[k] !== undefined){
+      let val = d.data[k];
+      if(k==='is_blacklisted') val = val ? '🚨 YES' : '✅ NO';
+      fields += `<div class="scan-result-field"><div class="scan-result-label">${label}</div><div class="scan-result-value">${val||'–'}</div></div>`;
+    }
+  }
+  body.innerHTML = badge + '<div class="scan-result-grid">' + fields + '</div>';
+}
+
+function showError(msg){ const body=document.getElementById('resultBody'); document.getElementById('resultBox').style.display='block'; body.innerHTML='<div class="alert-custom alert-error">❌ '+msg+'</div>'; }
+function showCamMsg(m,c){ const e=document.getElementById('camMsg'); e.textContent=m; e.style.color=c; }
+
+// Auto-start camera on page load
+window.addEventListener('load', startCam);
+</script>
+{% endblock %}

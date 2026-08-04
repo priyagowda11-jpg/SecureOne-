@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<section class="home-hero">
+  <div class="hero-badge">🛡️ Biometric Intelligence Platform</div>
+  <h1 class="hero-title"><span class="accent">SecureOne</span><br/>One Identity, Zero Fraud</h1>
+  <p class="hero-subtitle">Mobile OTP + QR-verified identity across Hospital, PDS, HomeGuard, and Airport modules.</p>
+  <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+    <a href="{{ url_for('admin_redirect') }}" class="btn-gold" style="width:auto;padding:12px 28px;">📊 Admin Dashboard</a>
+  </div>
+</section>
+
+<section style="padding:2rem;max-width:1200px;margin:0 auto;" id="statsSection">
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1rem;">
+    <div class="stat-card">
+      <div class="stat-value" id="s-patients">–</div>
+      <div class="stat-label">Hospital Patients</div>
+      <div class="stat-icon">🏥</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="s-pds">–</div>
+      <div class="stat-label">PDS Beneficiaries</div>
+      <div class="stat-icon">🌾</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="s-residents">–</div>
+      <div class="stat-label">HG Residents</div>
+      <div class="stat-icon">🏠</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" id="s-airport">–</div>
+      <div class="stat-label">Passengers Cleared</div>
+      <div class="stat-icon">✈️</div>
+    </div>
+    <div class="stat-card" style="--stat-accent:linear-gradient(90deg,#964734,#c97a5c);">
+      <div class="stat-value" id="s-fraud" style="color:var(--danger);">–</div>
+      <div class="stat-label">Fraud Blocked</div>
+      <div class="stat-icon">🚨</div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-bottom:3rem;">
+  <div style="text-align:center;margin-bottom:2rem;padding:0 2rem;">
+    <h2 style="font-family:var(--font-display);color:var(--text-primary);font-size:1.4rem;">Security Modules</h2>
+    <p style="color:var(--text-muted);font-size:0.875rem;margin-top:4px;">Mobile OTP registration · QR code identity · Webcam scan verification</p>
+  </div>
+  <div class="module-grid">
+    <a href="{{ url_for('hospital') }}" class="module-card" style="--card-accent:#0FA4AF;">
+      <div class="module-icon">🏥</div>
+      <div class="module-name">HealthSecure</div>
+      <div class="module-desc">Patient registration via mobile OTP, QR identity card generation, and scan-based verification at entry.</div>
+      <div class="module-arrow">Open Module →</div>
+    </a>
+    <a href="{{ url_for('pds') }}" class="module-card" style="--card-accent:#5fc9d1;">
+      <div class="module-icon">🌾</div>
+      <div class="module-name">PublicSecure (PDS)</div>
+      <div class="module-desc">Ration beneficiary registration with OTP auth, unique PDS ID, QR card for fraud-proof distribution.</div>
+      <div class="module-arrow">Open Module →</div>
+    </a>
+    <a href="{{ url_for('home_security') }}" class="module-card" style="--card-accent:#964734;">
+      <div class="module-icon">🏠</div>
+      <div class="module-name">HomeGuard</div>
+      <div class="module-desc">Resident registration, QR-based entry control. Scan at gate to verify identity instantly.</div>
+      <div class="module-arrow">Open Module →</div>
+    </a>
+    <a href="{{ url_for('airport') }}" class="module-card" style="--card-accent:#AFDDE5;">
+      <div class="module-icon">✈️</div>
+      <div class="module-name">AirSecure</div>
+      <div class="module-desc">Passenger verification, blacklist screening, QR boarding pass generation and scan check-in.</div>
+      <div class="module-arrow">Open Module →</div>
+    </a>
+    <a href="{{ url_for('admin_redirect') }}" class="module-card" style="--card-accent:#c97a5c;">
+      <div class="module-icon">📊</div>
+      <div class="module-name">Admin Dashboard</div>
+      <div class="module-desc">Cross-module analytics, real-time fraud monitoring, registration stats, and Excel reports.</div>
+      <div class="module-arrow">Open Dashboard →</div>
+    </a>
+  </div>
+</section>
+<footer class="page-footer">SecureOne &copy; 2024 · Mobile OTP + QR Identity Platform · Built for India</footer>
+{% endblock %}
+{% block scripts %}
+<script>
+  fetch('/api/stats').then(r=>r.json()).then(d=>{
+    document.getElementById('s-patients').textContent  = d.hospital.total_patients;
+    document.getElementById('s-pds').textContent       = d.pds.total_beneficiaries;
+    document.getElementById('s-residents').textContent = d.home_security.total_residents;
+    document.getElementById('s-airport').textContent   = d.airport.cleared;
+    document.getElementById('s-fraud').textContent     = d.hospital.fraud_alerts + d.pds.fraud_attempts + d.home_security.alerts + d.airport.alerts;
+  }).catch(()=>{});
+</script>
+{% endblock %}
