@@ -138,7 +138,7 @@ Open **http://localhost:8501**
   </tr>
   <tr>
     <td width="50%"><img src="docs/images/09-admin-dashboard.png" alt="Streamlit admin dashboard" /><br/><sub align="center">9. Admin Dashboard</sub></td>
-    <td width="50%"><img src="docs/images/10-report.png" alt="Document Report prototype" /><br/><sub align="center">10. ESP32 Hardware </sub></td>
+    <td width="50%"><img src="docs/images/10-report.png" alt="Document Report prototype" /><br/><sub align="center">10. Reports </sub></td>
   </tr>
 </table>
 
@@ -182,7 +182,6 @@ Browser (Admin)
 | Identity   | `qrcode` (QR generation), session-based OTP verification      |
 | Dashboard  | Streamlit, Pandas, Matplotlib, OpenPyXL (Excel export)        |
 | Frontend   | Jinja2 templates, vanilla CSS (CSS custom properties) + JS    |
-| Hardware   | ESP32, R307/R503 fingerprint sensor, SSD1306 OLED _(planned)_ |
 | Deployment | Render (Flask backend), Streamlit Community Cloud (dashboard) |
 
 ---
